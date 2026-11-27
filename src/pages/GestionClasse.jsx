@@ -18,7 +18,7 @@ function GestionClasse() {
     useEffect(() => {
         if (!ready) return;
         fetchData();
-    }, [ready]);
+    }, [ready, fetchData]);
 
     const fetchData = async () => {
         try {
@@ -45,7 +45,7 @@ function GestionClasse() {
     };
 
     const handleClasseChange = (classeId) => {
-        const classe = classes.find(c => c.id == classeId);
+        const classe = classes.find(c => c.id === classeId);
         setSelectedClasse(classe);
         setMessage({ text: '', type: '' });
         fetchEtudiants(classeId);

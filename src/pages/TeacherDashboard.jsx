@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import Layout from '../components/Layout';
 import Icon from '../components/Icon';
-import { LoadingScreen, useAuth, StatCard, Empty, MessageBox } from '../components/Common';
+import { LoadingScreen, useAuth, Empty } from '../components/Common';
 import { teacherMenu } from '../utils/menus';
 
 /* Sous-composant : carte d'evaluation pour un cours */

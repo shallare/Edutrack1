@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import MascotSVG from './Mascot';
 import { getTheme } from '../utils/theme';
 import { getMascotById, DEFAULT_MASCOT_ID } from '../config/mascots';
@@ -31,7 +31,7 @@ function Mascot3D({ mascotId = DEFAULT_MASCOT_ID, tips = [], size = 150, interva
     const viewerRef = useRef(null);
     const danceRef = useRef(false);
 
-    const applyTheme = (viewer, currentTheme) => {
+    const applyTheme = useCallback((viewer, currentTheme) => {
         const palette = mascot.palettes[currentTheme] || mascot.palettes.dark;
         const materials = viewer?.model?.materials;
         if (!materials) return;
@@ -44,7 +44,7 @@ function Mascot3D({ mascotId = DEFAULT_MASCOT_ID, tips = [], size = 150, interva
                     : null;
             if (color) material.pbrMetallicRoughness.setBaseColorFactor(color);
         });
-    };
+    }, [mascot.palettes]);
 
     useEffect(() => {
         const syncTheme = () => setTheme(getTheme());
@@ -54,7 +54,7 @@ function Mascot3D({ mascotId = DEFAULT_MASCOT_ID, tips = [], size = 150, interva
 
     useEffect(() => {
         applyTheme(viewerRef.current, theme);
-    }, [theme]);
+    }, [theme, applyTheme]);
 
     // Rotation automatique des conseils
     useEffect(() => {

@@ -22,6 +22,7 @@ function StudentAssistant() {
     const [courses, setCourses] = useState([]);
 
     // Récupérer l'utilisateur depuis localStorage pour connaître sa mascotte
+    // eslint-disable-next-line no-unused-vars
     const [user, setUser] = useState(() => {
         try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
     });

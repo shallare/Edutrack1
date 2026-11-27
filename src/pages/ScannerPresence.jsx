@@ -48,8 +48,7 @@ function ScannerPresence() {
 
     useEffect(() => {
         if (selectedCours) fetchPresences();
-        // eslint-disable-next-line
-    }, [selectedCours]);
+    }, [selectedCours, fetchPresences]);
 
     // Cleanup camera on unmount
     useEffect(() => {
@@ -66,13 +65,13 @@ function ScannerPresence() {
         } catch (e) { console.error(e); }
     };
 
-    const fetchPresences = async () => {
+    const fetchPresences = useCallback(async () => {
         if (!selectedCours) return;
         try {
             const res = await api.get(`/cours/${selectedCours}/presences`);
             setPresences(res.data);
         } catch (e) { console.error(e); }
-    };
+    }, [selectedCours]);
 
     /* ----------------------------------------------------------
        Logique de scan (envoi a l'API)
@@ -117,7 +116,7 @@ function ScannerPresence() {
             // efface le toast au bout de 3s
             setTimeout(() => setMessage({ text: '', type: '' }), 3000);
         }
-    }, [selectedCours, geo]);
+    }, [selectedCours, geo, fetchPresences]);
 
     /* ----------------------------------------------------------
        Camera : start / stop / switch

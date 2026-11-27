@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import api from '../services/api';
 import Layout from '../components/Layout';
 import Icon from '../components/Icon';
-import { useAuth, MessageBox, LoadingScreen } from '../components/Common';
+import { useAuth, LoadingScreen } from '../components/Common';
 import { studentMenu } from '../utils/menus';
 
 function MonQRCode() {
@@ -11,7 +11,7 @@ function MonQRCode() {
     const [qrData, setQrData] = useState(null);
     const [loading, setLoading] = useState(false);
     const [generated, setGenerated] = useState(null);
-    const [message, setMessage] = useState({ text: '', type: '' });
+    const [, setMessage] = useState({ text: '', type: '' });
     const qrWrapRef = useRef(null);
 
     // Si l'utilisateur a deja un QR enregistre, le charger automatiquement

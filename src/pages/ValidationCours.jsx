@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import Layout from '../components/Layout';
 import Icon from '../components/Icon';
-import { LoadingScreen, useAuth, MessageBox, Empty, StatCard } from '../components/Common';
+import { LoadingScreen, useAuth, MessageBox, Empty } from '../components/Common';
 import { teacherMenu } from '../utils/menus';
 
 function ValidationCours() {

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import Layout from '../components/Layout';
 import Icon from '../components/Icon';
-import { LoadingScreen, useAuth, StatCard } from '../components/Common';
+import { LoadingScreen, useAuth } from '../components/Common';
 
 function AdminDashboard() {
     const { user, ready } = useAuth('admin', '/admin/login');

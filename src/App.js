@@ -14,7 +14,6 @@ import CreerClasse from './pages/CreerClasse';
 import CreerMatiere from './pages/CreerMatiere';
 import AssignerEnseignant from './pages/AssignerEnseignant';
 import GestionClasse from './pages/GestionClasse';
-import CahierTexteForm from './pages/CahierTexteForm';
 import ValidationCours from './pages/ValidationCours';
 
 import MonQRCode from './pages/MonQRCode';

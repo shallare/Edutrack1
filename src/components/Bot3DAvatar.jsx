@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useMemo } from 'react';
+import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import { getTheme } from '../utils/theme';
 import { getMascotById, DEFAULT_MASCOT_ID } from '../config/mascots';
 
@@ -19,7 +19,7 @@ function Bot3DAvatar({ mascotId = DEFAULT_MASCOT_ID, size = 42, talking = false,
     const [failed, setFailed] = useState(false);
     const viewerRef = useRef(null);
 
-    const applyTheme = (viewer, currentTheme) => {
+    const applyTheme = useCallback((viewer, currentTheme) => {
         const palette = mascot.palettes[currentTheme] || mascot.palettes.dark;
         const materials = viewer?.model?.materials;
         if (!materials) return;
@@ -32,7 +32,7 @@ function Bot3DAvatar({ mascotId = DEFAULT_MASCOT_ID, size = 42, talking = false,
                     : null;
             if (color) material.pbrMetallicRoughness.setBaseColorFactor(color);
         });
-    };
+    }, [mascot.palettes]);
 
     useEffect(() => {
         const syncTheme = () => setTheme(getTheme());
@@ -42,7 +42,7 @@ function Bot3DAvatar({ mascotId = DEFAULT_MASCOT_ID, size = 42, talking = false,
 
     useEffect(() => {
         applyTheme(viewerRef.current, theme);
-    }, [theme]);
+    }, [theme, applyTheme]);
 
     // Animation speak/idle
     useEffect(() => {
