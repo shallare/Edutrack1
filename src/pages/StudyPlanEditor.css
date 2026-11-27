@@ -69,6 +69,14 @@
   border-bottom: 1px solid #e8d5b7;
 }
 
+.study-plan-editor-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: calc(100dvh - var(--topbar-height) - 190px);
+  min-height: 480px;
+}
+
 .notebook-paper {
   padding: 28px 48px;
   background-color: #fdf8f0;
@@ -132,7 +140,7 @@
 /* TipTap ProseMirror content styles */
 .editor-content-wrapper .ProseMirror {
   outline: none;
-  min-height: 400px;
+  min-height: 100%;
   color: var(--text-primary);
   line-height: 1.6;
   font-size: 15px;
@@ -144,7 +152,35 @@
   font-family: Georgia, serif;
   line-height: 32px;
   font-size: 15px;
-  min-height: 55vh;
+  min-height: 100%;
+}
+
+.notebook-card {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.notebook-card > div {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.editor-content-wrapper {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.editor-content-wrapper .ProseMirror {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .study-plan-editor-shell {
+    height: calc(100dvh - var(--topbar-height) - 130px);
+    min-height: 420px;
+  }
+  .notebook-paper { padding: 22px 18px; }
+  .notebook-metabar { padding: 10px 16px; }
 }
 .notebook-paper .ProseMirror h1,
 .notebook-paper .ProseMirror h2,

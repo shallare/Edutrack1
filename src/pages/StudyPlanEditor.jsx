@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { MessageBox } from '../components/Common';
 import DrawingCanvas from '../components/DrawingCanvas';
+import CourseDocuments from '../components/CourseDocuments';
 import { mesCours, uploadImage } from '../services/api';
 
 // TipTap
@@ -260,7 +261,7 @@ function StudyPlanEditor() {
     };
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, height: '100%' }}>
+        <div className="study-plan-editor-shell">
 
             <MessageBox message={message} />
 
@@ -314,8 +315,21 @@ function StudyPlanEditor() {
                 )}
             </div>
 
+            {course && (
+                <CourseDocuments
+                    courseId={course.id}
+                    readOnly={isReadOnly}
+                    onInsertIntoPlan={html => {
+                        if (!editor || isReadOnly || !html) return;
+                        editor.chain().focus('end').insertContent(html).run();
+                        setActiveTab('texte');
+                        setMessage({ text: 'Le document est inséré dans le plan : modifiez-le comme vos notes.', type: 'success' });
+                    }}
+                />
+            )}
+
             {/* ── Cahier ── */}
-            <div className="glass-card notebook-card" style={{ flex: 1, display: 'flex', flexDirection: 'column', borderRadius: 'var(--radius-xl)', overflow: 'hidden', minHeight: 560 }}>
+            <div className="glass-card notebook-card" style={{ display: 'flex', flexDirection: 'column', borderRadius: 'var(--radius-xl)', overflow: 'hidden' }}>
 
                 {activeTab === 'texte' && (
                     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

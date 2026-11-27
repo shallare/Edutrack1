@@ -7,9 +7,12 @@ import { useState, useEffect } from 'react';
  * - lève le bras et ouvre la bouche quand elle "parle" (nouveau conseil)
  * - bulle de dialogue avec conseils rotatifs (clic = conseil suivant)
  */
-function Mascot({ tips = [], size = 150, interval = 9000 }) {
+function Mascot({ tips = [], size = 150, interval = 9000, theme = 'dark' }) {
     const [tipIndex, setTipIndex] = useState(0);
     const [talking, setTalking] = useState(true);
+    const palette = theme === 'light'
+        ? { shirt: '#4f46e5', shirtHighlight: '#6366f1', shirtStroke: '#3730a3', pants: '#334155', pantsHighlight: '#475569', pantsDark: '#1e293b' }
+        : { shirt: '#6366f1', shirtHighlight: '#818cf8', shirtStroke: '#4f46e5', pants: '#475569', pantsHighlight: '#64748b', pantsDark: '#334155' };
 
     useEffect(() => {
         if (tips.length <= 1) {
@@ -33,7 +36,7 @@ function Mascot({ tips = [], size = 150, interval = 9000 }) {
     };
 
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingInline: 12, flexShrink: 0 }}>
             <style>{`
                 @keyframes wiicoBlink {
                     0%, 91%, 100% { transform: scaleY(1); }
@@ -82,8 +85,8 @@ function Mascot({ tips = [], size = 150, interval = 9000 }) {
             {tips.length > 0 && (
                 <div key={tipIndex} className="wiico-bubble" style={{
                     position: 'relative',
-                    background: '#ffffff',
-                    color: '#1e1b4b',
+                    background: 'var(--bg-elevated)',
+                    color: 'var(--text-primary)',
                     borderRadius: 16,
                     borderBottomRightRadius: 4,
                     padding: '10px 14px',
@@ -93,7 +96,7 @@ function Mascot({ tips = [], size = 150, interval = 9000 }) {
                     lineHeight: 1.45,
                     boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
                 }}>
-                    <span style={{ display: 'block', fontSize: 9.5, fontWeight: 800, color: '#4f46e5', letterSpacing: 1, marginBottom: 3 }}>
+                    <span style={{ display: 'block', fontSize: 9.5, fontWeight: 800, color: 'var(--primary)', letterSpacing: 1, marginBottom: 3 }}>
                         WIICO · CONSEIL
                     </span>
                     {tips[tipIndex]}
@@ -103,7 +106,7 @@ function Mascot({ tips = [], size = 150, interval = 9000 }) {
                         width: 0, height: 0,
                         borderTop: '7px solid transparent',
                         borderBottom: '7px solid transparent',
-                        borderLeft: '8px solid #ffffff',
+                        borderLeft: '8px solid var(--bg-elevated)',
                     }} />
                 </div>
             )}
@@ -124,12 +127,12 @@ function Mascot({ tips = [], size = 150, interval = 9000 }) {
                         <stop offset="100%" stopColor="#eeb87f" />
                     </radialGradient>
                     <linearGradient id="wiicoShirt" x1="0" y1="0" x2="0.4" y2="1">
-                        <stop offset="0%" stopColor="#ffffff" />
-                        <stop offset="100%" stopColor="#dfe5f2" />
+                        <stop offset="0%" stopColor={palette.shirtHighlight} />
+                        <stop offset="100%" stopColor={palette.shirt} />
                     </linearGradient>
                     <linearGradient id="wiicoPants" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#4f46e5" />
-                        <stop offset="100%" stopColor="#28246e" />
+                        <stop offset="0%" stopColor={palette.pantsHighlight} />
+                        <stop offset="100%" stopColor={palette.pants} />
                     </linearGradient>
                     <radialGradient id="wiicoHair" cx="45%" cy="25%" r="80%">
                         <stop offset="0%" stopColor="#8a5a34" />
@@ -160,21 +163,21 @@ function Mascot({ tips = [], size = 150, interval = 9000 }) {
                     {/* ── Bras gauche (statique) ── */}
                     <rect x="58" y="152" width="14" height="42" rx="7" fill="url(#wiicoSkin)" />
                     <circle cx="65" cy="196" r="8" fill="url(#wiicoSkin)" />
-                    <rect x="55" y="146" width="20" height="20" rx="9" fill="url(#wiicoShirt)" stroke="#cdd5e8" strokeWidth="1" />
+                    <rect x="55" y="146" width="20" height="20" rx="9" fill="url(#wiicoShirt)" stroke={palette.shirtStroke} strokeWidth="1" />
 
                     {/* ── Torse (chemise Wii-Co) ── */}
-                    <rect x="72" y="138" width="76" height="64" rx="16" fill="url(#wiicoShirt)" stroke="#cdd5e8" strokeWidth="1.2" />
+                    <rect x="72" y="138" width="76" height="64" rx="16" fill="url(#wiicoShirt)" stroke={palette.shirtStroke} strokeWidth="1.2" />
                     {/* Boutons */}
                     <circle cx="110" cy="158" r="1.8" fill="#94a3b8" />
                     <circle cx="110" cy="172" r="1.8" fill="#94a3b8" />
                     <circle cx="110" cy="186" r="1.8" fill="#94a3b8" />
                     {/* Col */}
-                    <path d="M99 138 L110 150 L121 138 L114 134 L106 134 Z" fill="#ffffff" stroke="#cdd5e8" strokeWidth="1" />
+                    <path d="M99 138 L110 150 L121 138 L114 134 L106 134 Z" fill={palette.shirtHighlight} stroke={palette.shirtStroke} strokeWidth="1" />
                     {/* Badge Wii-Co */}
-                    <rect x="79" y="150" width="27" height="11" rx="4" fill="#4f46e5" />
+                    <rect x="79" y="150" width="27" height="11" rx="4" fill={palette.shirt} />
                     <text x="92.5" y="158.2" textAnchor="middle" fontSize="7" fontWeight="800" fill="#ffffff" fontFamily="'Lexend', sans-serif">Wii-Co</text>
                     {/* Ceinture */}
-                    <rect x="82" y="196" width="56" height="7" rx="3.5" fill="#1e1b4b" />
+                    <rect x="82" y="196" width="56" height="7" rx="3.5" fill={palette.pantsDark} />
                     <rect x="105" y="197" width="10" height="5" rx="1.5" fill="#f59e0b" />
 
                     {/* ── Bras droit (se lève pour parler) ── */}
@@ -183,7 +186,7 @@ function Mascot({ tips = [], size = 150, interval = 9000 }) {
                         {/* Main ouverte (paume + pouce) */}
                         <circle cx="155" cy="196" r="8.5" fill="url(#wiicoSkin)" />
                         <ellipse cx="162" cy="191" rx="3.4" ry="5" fill="url(#wiicoSkin)" transform="rotate(35 162 191)" />
-                        <rect x="145" y="146" width="20" height="20" rx="9" fill="url(#wiicoShirt)" stroke="#cdd5e8" strokeWidth="1" />
+                        <rect x="145" y="146" width="20" height="20" rx="9" fill="url(#wiicoShirt)" stroke={palette.shirtStroke} strokeWidth="1" />
                     </g>
 
                     {/* ── Tête ── */}

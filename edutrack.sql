@@ -6,6 +6,14 @@
 -- Généré le : mer. 29 avr. 2026 à 14:02
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
+--
+-- ATTENTION : export MariaDB/phpMyAdmin, incompatible avec PostgreSQL/Supabase.
+-- En PostgreSQL, les identifiants sont entre guillemets doubles ("table"),
+-- mais les valeurs texte gardent des apostrophes simples ('valeur').
+-- Ne pas executer ce fichier dans le SQL Editor Supabase. Le schema PostgreSQL
+-- de l'application est defini dans supabase/migrations/.
+-- Ce dump contient aussi des tables de sessions et de jetons Laravel qui ne
+-- doivent pas etre importees dans Supabase Auth.
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;

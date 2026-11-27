@@ -1,167 +1,57 @@
-# EduTrack — Refonte UI/UX
+# EduTrack
 
-Refonte complète du frontend React du projet EduTrack.
+Application React connectée à Supabase (PostgreSQL, Auth et Storage). Le frontend ne dépend plus de l’API Laravel : les opérations applicatives passent par la fonction Supabase `api`, et les connexions utilisent Supabase Auth.
 
-## Ce qui change / ne change pas
+## Démarrage
 
-### Inchangé (zéro impact backend)
-- **Toutes les routes** sont identiques : `/admin/login`, `/admin/dashboard`, `/admin/etudiants`, `/admin/enseignant/creer`, `/admin/classe/creer`, `/admin/classe/gerer`, `/admin/matiere/creer`, `/admin/enseignant/assigner`, `/enseignant/login`, `/enseignant/dashboard`, `/enseignant/validation`, `/etudiant/login`, `/etudiant/dashboard`, `/etudiant/noter`, `/etudiant/qrcode`, `/delegue/cahier-texte`, `/delegue/scanner`.
-- **Tous les endpoints API** sont appelés à l'identique. Aucune modification dans le backend Laravel n'est nécessaire.
-- **Les noms de champs** (`nom_complet`, `mot_de_passe`, `matiere_id`, `qr_data`, etc.) sont préservés.
-- **Le stockage localStorage** (`token`, `user`) reste identique.
+1. Crée un projet sur [Supabase](https://supabase.com/dashboard).
+2. Dans **SQL Editor**, exécute les migrations SQL du dossier `supabase/migrations/` dans l’ordre des noms de fichiers.
+3. Dans les paramètres **Authentication > URL Configuration**, ajoute l’URL locale de l’application aux URL autorisées. Active la confirmation d’adresse e-mail et configure les modèles de confirmation et de récupération de mot de passe pour envoyer `{{ .Token }}` (code à 6 chiffres).
+4. Copie `.env.example` vers `.env.local`, puis renseigne :
 
-### Nouveau
-- Design system glassmorphism complet (palette navy + or de la présentation PPTX).
-- Sidebar fixe + topbar responsive (drawer mobile sous 1024 px).
-- Bibliothèque d'icônes SVG inline (zéro dépendance, ~80 icônes).
-- **Vrai QR Code scannable** côté étudiant (lib `qrcode.react`).
-- **Scanner avec caméra navigateur** côté délégué (lib `html5-qrcode`), avec : auto-scan en continu, debounce 3s, switch caméra avant/arrière, géolocalisation envoyée au scan, fallback saisie manuelle.
-- Hook `useAuth` centralisé pour la garde des routes.
-- Composants partagés : `Layout`, `StatCard`, `MessageBox`, `LoadingScreen`, `Empty`, `Icon`.
+   ```env
+   REACT_APP_SUPABASE_URL=https://<project-ref>.supabase.co
+   REACT_APP_SUPABASE_ANON_KEY=<clé-publique-anon>
+   ```
 
-## Installation
+   La clé `anon` est publique et peut être incluse dans l’application grâce aux politiques RLS. **Ne place jamais la clé `service_role` dans une variable `REACT_APP_*` ni dans le code client.**
+5. Installe les dépendances et démarre React :
 
-### 1. Sauvegarder l'ancien frontend
-```bash
-cd Edutrack1
-mv frontend frontend.old
+   ```bash
+   npm install
+   npm start
+   ```
+
+6. Installe la [Supabase CLI](https://supabase.com/docs/guides/cli), connecte le projet puis déploie la fonction (la configuration désactive la vérification JWT intégrée : la fonction vérifie elle-même le jeton Supabase de chaque utilisateur) :
+
+   ```bash
+   supabase login
+   supabase link --project-ref <project-ref>
+   supabase functions deploy api
+   ```
+
+   La clé `service_role` est utilisée uniquement dans l’environnement serveur de Supabase pour les opérations d’administration, après vérification du rôle.
+   Pour activer MAHOU, ajoute `GROQ_API_KEY` dans **Project Settings > Edge Functions > Secrets** avec une nouvelle clé Groq, puis redéploie `api`. Ne mets jamais cette clé dans `.env`, une variable `REACT_APP_*` ou le frontend.
+
+La première création de compte ne crée pas d’administrateur. Après l’inscription de ton compte, attribue le rôle administrateur depuis le SQL Editor :
+
+```sql
+update public.utilisateurs
+set role = 'admin', est_valide = true
+where email = 'ton-adresse@example.com';
 ```
 
-### 2. Déposer la refonte
-Décompresser `EduTrack-refonte.zip` dans `Edutrack1/` (le dossier produit `frontend/`).
+Le compte doit être vérifié par e-mail avant de pouvoir se connecter.
 
-### 3. Installer les nouvelles dépendances
-```bash
-cd frontend
-npm install
-```
+## Données et sécurité
 
-Les nouvelles dépendances ajoutées dans `package.json` :
-- `qrcode.react` ^4.2.0 — génération du QR côté étudiant
-- `html5-qrcode` ^2.3.8 — lecture caméra côté délégué
+- Le schéma PostgreSQL et les politiques Row Level Security (RLS) se trouvent dans `supabase/migrations/`.
+- `edutrack.sql` est un ancien export phpMyAdmin/MariaDB, **pas** un script PostgreSQL : les identifiants s’écrivent avec des guillemets doubles (`"cache"`, `"key"`), tandis que les valeurs texte gardent des apostrophes simples (`'SIL3'`). Le dump utilise des accents graves et contient aussi `AUTO_INCREMENT`, `ENGINE=InnoDB`, des `ENUM` et des formes d’`ALTER TABLE` incompatibles avec Supabase. Ne le lance pas dans le SQL Editor. Le schéma PostgreSQL de l’application est déjà défini par `supabase/migrations/20261126000000_initial_schema.sql`.
+- Les fonctions d’administration, de présence QR, d’évaluation anonyme et de partage sont définies dans cette migration ou dans `supabase/functions/api/index.ts`.
+- Les illustrations utilisent le bucket Storage public `illustrations`. Les documents PDF et DOCX des cours sont stockés dans le bucket privé `course-documents` ; l’API vérifie la propriété du cours et ne fournit que des URL signées de courte durée.
+- MAHOU transmet à Groq le texte du cours ou du document sélectionné ainsi que les messages récents afin de générer ses réponses. L’extraction du texte est limitée dans le navigateur ; les documents restent dans le stockage privé Supabase.
+- Les données de l’ancienne base ne sont pas automatiquement transférées. Ne supprime pas l’ancienne base avant d’avoir importé et vérifié les données. Les mots de passe Laravel ne sont pas transférés par l’application : les comptes existants devront être rattachés à des utilisateurs Supabase Auth et leurs propriétaires devront définir un nouveau mot de passe.
 
-### 4. Lancer
-```bash
-# Backend (un autre terminal)
-cd Edutrack1/backend
-php artisan serve
+## Backend PHP historique
 
-# Frontend
-cd Edutrack1/frontend
-npm start
-```
-
-## Important : caméra et HTTPS
-
-L'API `getUserMedia` du navigateur **exige** un contexte sécurisé :
-- ✅ `http://localhost:3000` — fonctionne (localhost est exempté)
-- ✅ `https://...` — fonctionne
-- ❌ `http://192.168.x.x:3000` — **ne fonctionne pas** (HTTP non-localhost)
-
-Si vous voulez tester le scanner sur un téléphone connecté au même réseau Wi-Fi que votre PC :
-
-**Option A — tunnel HTTPS via ngrok (le plus simple)**
-```bash
-npm install -g ngrok
-# dans un terminal
-npm start
-# dans un autre terminal
-ngrok http 3000
-# Utilisez l'URL https://xxxx.ngrok.io sur votre téléphone
-```
-
-**Option B — `react-scripts` en HTTPS local**
-Créez `.env.local` à la racine du frontend :
-```
-HTTPS=true
-```
-Puis `npm start`. Acceptez le certificat auto-signé sur le téléphone.
-
-**Option C — test sur PC uniquement**
-Reste sur `http://localhost:3000` sur votre PC pour tester le scanner avec une webcam.
-
-## Structure des fichiers
-
-```
-frontend/
-├── package.json          ← mis à jour (qrcode.react, html5-qrcode ajoutés)
-├── public/
-│   └── index.html        ← titre + meta theme-color mis à jour
-└── src/
-    ├── App.js            ← routing + nouvelle HomePage
-    ├── index.js
-    ├── index.css         ← polices + reset
-    ├── styles/
-    │   └── theme.css     ← système de design (palette, glassmorphism, btn, input, etc.)
-    ├── components/
-    │   ├── Layout.jsx    ← sidebar + topbar + drawer mobile
-    │   ├── Layout.css
-    │   ├── Icon.jsx      ← bibliothèque ~80 icônes SVG inline
-    │   └── Common.jsx    ← LoadingScreen, MessageBox, useAuth, StatCard, Empty
-    ├── utils/
-    │   └── menus.js      ← menus partagés par rôle
-    ├── services/
-    │   └── api.js        ← axios + intercepteur 401
-    └── pages/            ← 17 pages refondues
-        ├── AdminLogin.jsx
-        ├── AdminDashboard.jsx
-        ├── EtudiantsList.jsx
-        ├── CreerEnseignant.jsx
-        ├── CreerClasse.jsx
-        ├── CreerMatiere.jsx
-        ├── AssignerEnseignant.jsx
-        ├── GestionClasse.jsx
-        ├── TeacherLogin.jsx
-        ├── TeacherDashboard.jsx
-        ├── ValidationCours.jsx
-        ├── StudentAuth.jsx
-        ├── StudentDashboard.jsx
-        ├── NoterCours.jsx
-        ├── MonQRCode.jsx          ← QR scannable (qrcode.react)
-        ├── ScannerPresence.jsx    ← caméra fonctionnelle (html5-qrcode)
-        └── CahierTexteForm.jsx
-```
-
-## Personnalisation rapide
-
-### Changer la palette
-Éditer les variables CSS dans `src/styles/theme.css` (section `:root`) :
-- `--bg-deep`, `--bg-base`, `--bg-mid` : tons sombres
-- `--accent` : la couleur or (par défaut `#F4B860`)
-- `--primary`, `--primary-strong` : tons teal/bleu
-
-### Changer le logo / le nom
-Modifier le `Layout.jsx` → bloc `.sidebar-brand`. Et `App.js` → `HomePage` pour la page d'accueil.
-
-### Ajouter une icône
-Ajouter une entrée dans le dictionnaire `ICONS` de `src/components/Icon.jsx`. Style Lucide (stroke, viewBox 24x24).
-
-## Compatibilité avec la base de données existante
-
-Le QR Code stocké en base (`utilisateurs.code_qr`) est un JSON du type :
-```json
-{"id":4,"matricule":"123456789","nom":"DOSSOU-HO Frumence"}
-```
-
-Le composant `MonQRCode` rend ce JSON tel quel dans une vraie image QR (via `qrcode.react`). Le composant `ScannerPresence` lit cette image avec la caméra et envoie le JSON brut à `POST /presence/scanner` dans le champ `qr_data` — exactement le format que le backend attend déjà. **Aucune migration de données n'est nécessaire.**
-
-## Backend : géolocalisation (optionnel)
-
-Le scanner envoie maintenant `latitude` et `longitude` dans le payload du scan. Le backend les ignore actuellement (validation uniquement sur `qr_data` et `cours_id`). Pour les enregistrer, ajouter dans `AdminController::scannerPresence` :
-
-```php
-DB::table('presences')->insert([
-    'cours_id' => $request->cours_id,
-    'etudiant_id' => $qrData['id'],
-    'statut' => 'present',
-    'heure_scan' => now(),
-    'scanne_par' => $request->user()->id,
-    'latitude' => $request->latitude,    // ← nouveau
-    'longitude' => $request->longitude,  // ← nouveau
-    'est_valide' => true,
-    'created_at' => now(),
-    'updated_at' => now()
-]);
-```
-
-(Les colonnes `latitude` / `longitude` existent déjà dans la table `presences`.)
+Les fichiers Laravel et `edutrack.sql` sont conservés temporairement comme référence pour le transfert des données. Ils ne sont plus utilisés par le frontend. Aucun serveur PHP n’est requis pour lancer l’application une fois le projet Supabase configuré.

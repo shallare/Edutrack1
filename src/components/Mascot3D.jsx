@@ -1,33 +1,60 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import MascotSVG from './Mascot';
+import { getTheme } from '../utils/theme';
+import { getMascotById, DEFAULT_MASCOT_ID } from '../config/mascots';
 
 /**
  * Mascot3D — mascotte 3D temps réel (WebGL via <model-viewer>).
  *
  * Le modèle est un fichier .glb standard : pour utiliser VOTRE mascotte
  * créée dans Blender ou Spline, exportez-la en .glb (avec des animations
- * nommées) et remplacez public/models/mascot.glb. Adaptez ANIMATIONS
+ * nommées) et ajoutez-la dans public/models/. Adaptez ANIMATIONS
  * ci-dessous aux noms de vos clips d'animation.
  *
- * Modèle par défaut : "RobotExpressive" (Tomás Laulhé, licence CC0) —
- * il salue de la main quand il donne un conseil.
+ * Supporte plusieurs mascottes via src/config/mascots.js
+ *
+ * @param {string} mascotId - ID de la mascotte (défaut: 'default-robot')
+ * @param {string[]} tips - Conseils à afficher en bulle
+ * @param {number} size - Taille de base (défaut: 150)
+ * @param {number} interval - Intervalle de rotation des conseils (défaut: 9000)
  */
+function Mascot3D({ mascotId = DEFAULT_MASCOT_ID, tips = [], size = 150, interval = 9000 }) {
+    const mascot = useMemo(() => getMascotById(mascotId), [mascotId]);
+    const MODEL_URL = process.env.PUBLIC_URL + mascot.modelPath;
 
-const MODEL_URL = process.env.PUBLIC_URL + '/models/mascot.glb';
+    const ANIMATIONS = mascot.animations;
 
-const ANIMATIONS = {
-    idle:    'Idle',       // animation de repos (boucle)
-    speak:   'Wave',       // quand la mascotte "parle" (lève la main)
-    happy:   'ThumbsUp',   // approbation ponctuelle
-    dance:   'Dance',      // easter egg (double-clic)
-};
-
-function Mascot3D({ tips = [], size = 150, interval = 9000 }) {
     const [tipIndex, setTipIndex] = useState(0);
     const [talking, setTalking] = useState(true);
     const [failed, setFailed] = useState(false);
+    const [theme, setTheme] = useState(getTheme());
     const viewerRef = useRef(null);
     const danceRef = useRef(false);
+
+    const applyTheme = (viewer, currentTheme) => {
+        const palette = mascot.palettes[currentTheme] || mascot.palettes.dark;
+        const materials = viewer?.model?.materials;
+        if (!materials) return;
+
+        materials.forEach((material) => {
+            const color = material.name === 'Main'
+                ? palette.main
+                : material.name === 'Grey'
+                    ? palette.grey
+                    : null;
+            if (color) material.pbrMetallicRoughness.setBaseColorFactor(color);
+        });
+    };
+
+    useEffect(() => {
+        const syncTheme = () => setTheme(getTheme());
+        window.addEventListener('themechange', syncTheme);
+        return () => window.removeEventListener('themechange', syncTheme);
+    }, []);
+
+    useEffect(() => {
+        applyTheme(viewerRef.current, theme);
+    }, [theme]);
 
     // Rotation automatique des conseils
     useEffect(() => {
@@ -49,7 +76,7 @@ function Mascot3D({ tips = [], size = 150, interval = 9000 }) {
         const v = viewerRef.current;
         if (!v || danceRef.current) return;
         v.setAttribute('animation-name', talking ? ANIMATIONS.speak : ANIMATIONS.idle);
-    }, [talking]);
+    }, [talking, ANIMATIONS.speak, ANIMATIONS.idle]);
 
     const nextTip = () => {
         if (!tips.length) return;
@@ -70,10 +97,10 @@ function Mascot3D({ tips = [], size = 150, interval = 9000 }) {
     };
 
     // WebGL indisponible ou modèle introuvable → mascotte SVG de secours
-    if (failed) return <MascotSVG tips={tips} size={Math.round(size * 0.75)} interval={interval} />;
+    if (failed) return <MascotSVG tips={tips} size={Math.round(size * 0.9)} interval={interval} theme={theme} />;
 
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, paddingInline: 12, flexShrink: 0 }}>
             <style>{`
                 @keyframes wiicoBubbleIn3d {
                     from { opacity: 0; transform: translateY(8px) scale(0.96); }
@@ -90,8 +117,8 @@ function Mascot3D({ tips = [], size = 150, interval = 9000 }) {
             {tips.length > 0 && (
                 <div key={tipIndex} className="wiico3d-bubble" style={{
                     position: 'relative',
-                    background: '#ffffff',
-                    color: '#1e1b4b',
+                    background: 'var(--bg-elevated)',
+                    color: 'var(--text-primary)',
                     borderRadius: 16,
                     borderBottomRightRadius: 4,
                     padding: '10px 14px',
@@ -101,8 +128,8 @@ function Mascot3D({ tips = [], size = 150, interval = 9000 }) {
                     lineHeight: 1.45,
                     boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
                 }}>
-                    <span style={{ display: 'block', fontSize: 9.5, fontWeight: 800, color: '#4f46e5', letterSpacing: 1, marginBottom: 3 }}>
-                        WIICO · CONSEIL
+                    <span style={{ display: 'block', fontSize: 9.5, fontWeight: 800, color: 'var(--primary)', letterSpacing: 1, marginBottom: 3 }}>
+                        {mascot.name.toUpperCase()} · CONSEIL
                     </span>
                     {tips[tipIndex]}
                     <div style={{
@@ -110,16 +137,18 @@ function Mascot3D({ tips = [], size = 150, interval = 9000 }) {
                         width: 0, height: 0,
                         borderTop: '7px solid transparent',
                         borderBottom: '7px solid transparent',
-                        borderLeft: '8px solid #ffffff',
+                        borderLeft: '8px solid var(--bg-elevated)',
                     }} />
                 </div>
             )}
 
             {/* Modèle 3D temps réel */}
             <model-viewer
+                key={mascotId}
                 ref={(el) => {
                     if (el && !viewerRef.current) {
                         viewerRef.current = el;
+                        el.addEventListener('load', () => applyTheme(el, theme));
                         el.addEventListener('error', () => setFailed(true));
                         // Si le composant model-viewer ne s'initialise pas (offline), fallback
                         if (!window.customElements.get('model-viewer')) {
@@ -131,10 +160,10 @@ function Mascot3D({ tips = [], size = 150, interval = 9000 }) {
                 }}
                 class="wiico3d"
                 src={MODEL_URL}
-                alt="Wiico, la mascotte 3D — clique pour un autre conseil"
+                alt={`${mascot.name}, la mascotte 3D — clique pour un autre conseil`}
                 autoplay
-                animation-name={ANIMATIONS.speak}
-                camera-orbit="0deg 82deg 105%"
+                animation-name={talking ? ANIMATIONS.speak : ANIMATIONS.idle}
+                camera-orbit={mascot.cameraOrbit}
                 camera-controls
                 disable-zoom
                 disable-pan
@@ -146,8 +175,8 @@ function Mascot3D({ tips = [], size = 150, interval = 9000 }) {
                 onClick={nextTip}
                 onDoubleClick={easterEgg}
                 style={{
-                    width: size,
-                    height: size * 1.15,
+                    width: size * (mascot.scale * 1.4),
+                    height: size * (mascot.scale * 1.15),
                     cursor: 'pointer',
                     flexShrink: 0,
                 }}

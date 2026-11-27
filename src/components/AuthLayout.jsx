@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Logo from './Logo';
 import Icon from './Icon';
 
@@ -11,8 +12,10 @@ import Icon from './Icon';
 const FONT = "'Lexend', 'Segoe UI', system-ui, sans-serif";
 
 export default function AuthLayout({ backgroundImage, role, children }) {
+    const [mobileStep, setMobileStep] = useState('intro');
+
     return (
-        <div className="auth-split" style={{ display:'flex', minHeight:'100vh', fontFamily:FONT }}>
+        <div className={`auth-split auth-split--${mobileStep}`} style={{ display:'flex', minHeight:'100vh', fontFamily:FONT }}>
 
             {/* ══ PANNEAU GAUCHE — Image de fond ══ */}
             <div className="auth-panel-left" style={{
@@ -47,7 +50,7 @@ export default function AuthLayout({ backgroundImage, role, children }) {
                 </div>
 
                 {/* Titre + description + badges en bas */}
-                <div style={{ zIndex:2, position:'relative' }}>
+                <div className="auth-panel-copy" style={{ zIndex:2, position:'relative' }}>
                     <h2 style={{
                         margin: '0 0 8px',
                         fontFamily: FONT,
@@ -91,6 +94,15 @@ export default function AuthLayout({ backgroundImage, role, children }) {
                         ))}
                     </div>
                 </div>
+
+                <button
+                    className="auth-mobile-next"
+                    onClick={() => setMobileStep('form')}
+                    type="button"
+                >
+                    Suivant
+                    <Icon name="arrow-right" size={18} />
+                </button>
             </div>
 
             {/* ══ PANNEAU DROIT : Formulaire ══ */}
@@ -105,6 +117,14 @@ export default function AuthLayout({ backgroundImage, role, children }) {
                 overflowY: 'auto',
                 fontFamily: FONT,
             }}>
+                <button
+                    className="auth-mobile-back"
+                    onClick={() => setMobileStep('intro')}
+                    type="button"
+                >
+                    <Icon name="arrow-left" size={17} />
+                    Retour à la présentation
+                </button>
                 <div className="auth-form-inner" style={{ width:'100%', maxWidth:400 }}>
                     {children}
                     <div style={{ marginTop:28, textAlign:'center' }}>

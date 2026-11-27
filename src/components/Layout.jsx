@@ -17,7 +17,7 @@ import { toggleTheme, getTheme } from '../utils/theme';
  *  - title, subtitle, actions (à droite du topbar)
  *  - children
  */
-function Layout({ user, role, menuItems = [], title, subtitle, actions, children }) {
+function Layout({ user, role, menuItems = [], title, subtitle, actions, contentClassName = '', children }) {
     const navigate = useNavigate();
     const location = useLocation();
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -181,7 +181,7 @@ function Layout({ user, role, menuItems = [], title, subtitle, actions, children
                     </div>
                 </header>
 
-                <main className="content fade-in">
+                <main className={`content fade-in ${contentClassName}`.trim()}>
                     {children}
                 </main>
             </div>

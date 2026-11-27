@@ -139,13 +139,13 @@ function StudentClassmates() {
     const jour = (d) => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, height: 'calc(100vh - 190px)' }}>
+        <div className={`student-classmates${activeChat ? ' has-active-chat' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 16, height: 'calc(100vh - 190px)' }}>
             <MessageBox message={message} />
 
-            <div style={{ display: 'flex', gap: 24, flex: 1, minHeight: 0 }}>
+            <div className="student-classmates-layout" style={{ display: 'flex', gap: 24, flex: 1, minHeight: 0 }}>
 
                 {/* ── Liste des Camarades ── */}
-                <div className="glass-card" style={{ flex: '1 1 40%', maxWidth: 400, borderRadius: 'var(--radius-xl)', padding: 24, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                <div className="glass-card student-classmates-list" style={{ flex: '1 1 40%', maxWidth: 400, borderRadius: 'var(--radius-xl)', padding: 24, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 20 }}>
                         <h3 className="section-title" style={{ margin: 0 }}>{classeLabel}</h3>
                         <button onClick={handleInvite} className="btn btn-primary btn-sm" style={{ padding: '7px 12px', fontSize: 12 }}>
@@ -201,26 +201,34 @@ function StudentClassmates() {
                 </div>
 
                 {/* ── Chat ── */}
-                <div className="glass-card" style={{ flex: 1, borderRadius: 'var(--radius-xl)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
+                <div className="glass-card student-classmates-chat" style={{ flex: 1, borderRadius: 'var(--radius-xl)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
                     {activeChat ? (
                         <>
                             {/* Header du Chat */}
-                            <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, background: 'var(--glass-bg-light)', flexShrink: 0 }}>
+                            <div className="student-classmates-chat-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, background: 'var(--glass-bg-light)', flexShrink: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                                    <button
+                                        className="student-classmates-back"
+                                        onClick={() => setActiveChat(null)}
+                                        type="button"
+                                        aria-label="Retour à la liste des camarades"
+                                    >
+                                        <Icon name="arrow-left" size={18} />
+                                    </button>
                                     <InitialsAvatar name={activeChat.nom} id={activeChat.id} size={40} />
                                     <div style={{ minWidth: 0 }}>
                                         <h4 style={{ margin: 0, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{activeChat.nom}</h4>
                                         <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Messagerie Wii-Co</span>
                                     </div>
                                 </div>
-                                <button onClick={handleStudyRoom} className="btn btn-primary btn-sm" style={{ padding: '8px 14px', borderRadius: 12, flexShrink: 0 }}>
+                                <button onClick={handleStudyRoom} className="btn btn-primary btn-sm student-classmates-study-room" style={{ padding: '8px 14px', borderRadius: 12, flexShrink: 0 }}>
                                     <Icon name="monitor" size={15} style={{ marginRight: 7 }} />
                                     Study Room
                                 </button>
                             </div>
 
                             {/* Messages */}
-                            <div ref={scrollRef} style={{ flex: 1, padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', background: 'rgba(255,255,255,0.01)' }}>
+                            <div ref={scrollRef} className="student-classmates-messages" style={{ flex: 1, padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', background: 'rgba(255,255,255,0.01)' }}>
                                 {chatLoading ? (
                                     <p style={{ margin: 'auto', fontSize: 13, color: 'var(--text-muted)' }}>Chargement de la conversation…</p>
                                 ) : messages.length === 0 ? (
@@ -262,7 +270,7 @@ function StudentClassmates() {
                             </div>
 
                             {/* Saisie */}
-                            <form onSubmit={handleSend} style={{ padding: '16px 20px', borderTop: '1px solid var(--glass-border)', flexShrink: 0 }}>
+                            <form onSubmit={handleSend} className="student-classmates-compose" style={{ padding: '16px 20px', borderTop: '1px solid var(--glass-border)', flexShrink: 0 }}>
                                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                                     <input
                                         type="text"

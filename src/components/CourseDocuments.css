@@ -1,0 +1,129 @@
+.course-documents {
+    padding: 18px 20px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--glass-bg-light);
+}
+
+.course-documents-heading,
+.course-documents-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.course-documents-heading {
+    justify-content: space-between;
+}
+
+.course-documents-heading h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 15px;
+}
+
+.course-documents-heading p,
+.course-documents-empty {
+    margin: 5px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.course-documents-list {
+    display: grid;
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+}
+
+.course-documents-list li {
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    background: var(--glass-bg);
+}
+
+.course-document-icon {
+    color: var(--primary);
+    display: flex;
+}
+
+.course-document-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-primary);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.course-document-action {
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+}
+
+.course-documents-error {
+    color: var(--danger);
+    font-size: 12px;
+}
+
+.document-reader-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, .72);
+}
+
+.document-reader {
+    width: min(100%, 1000px);
+    height: min(90vh, 900px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    background: var(--glass-bg-strong);
+}
+
+.document-reader > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--glass-border);
+    color: var(--text-primary);
+}
+
+.document-reader iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: white;
+}
+
+.document-reader-word {
+    flex: 1;
+    overflow: auto;
+    padding: 28px clamp(18px, 6vw, 72px);
+    color: var(--text-primary);
+    background: var(--glass-bg);
+    line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+    .course-documents { padding: 14px; }
+    .course-documents-heading { align-items: flex-start; }
+    .document-reader-backdrop { padding: 0; }
+    .document-reader {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+}

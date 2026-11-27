@@ -1,0 +1,334 @@
+.student-workspace {
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    width: 100%;
+    min-height: 100%;
+}
+
+.student-layout-content {
+    max-width: none;
+}
+
+.student-page-content {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.student-assistant-root {
+    flex: 0 0 clamp(360px, 32vw, 520px);
+    width: clamp(360px, 32vw, 520px);
+    min-width: 0;
+}
+
+.mahou-panel {
+    position: sticky;
+    top: 0;
+    height: calc(100dvh - var(--topbar-height) - 100px);
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    background: var(--glass-bg-strong);
+    box-shadow: var(--shadow-sm);
+}
+
+.mahou-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.mahou-avatar {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    font-weight: 800;
+}
+
+.mahou-header strong,
+.mahou-header span {
+    display: block;
+}
+
+.mahou-header strong {
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.mahou-header span {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.mahou-close,
+.mahou-launcher {
+    display: none;
+}
+
+.mahou-context {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.mahou-context label {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.mahou-context select {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 9px;
+    color: var(--text-primary);
+    background: var(--glass-bg);
+    font-size: 12px;
+}
+
+.mahou-quick-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 5px;
+}
+
+.mahou-quick-actions button {
+    flex: 1;
+    padding: 8px 6px;
+    border: 1px solid var(--glass-border);
+    border-radius: 9px;
+    color: var(--primary);
+    background: var(--glass-bg);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mahou-quick-actions button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.mahou-messages {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.mahou-message {
+    max-width: 95%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    color: var(--text-primary);
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mahou-message-assistant {
+    align-self: flex-start;
+    border: 1px solid var(--glass-border);
+    border-bottom-left-radius: 4px;
+    background: var(--glass-bg-light);
+}
+
+.mahou-message-user {
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    color: #fff;
+    background: var(--primary);
+}
+
+.mahou-error {
+    margin: 0;
+    padding: 0 12px 8px;
+    color: var(--danger);
+    font-size: 11px;
+}
+
+.mahou-action-proposal {
+    display: grid;
+    gap: 8px;
+    margin: 0 10px 10px;
+    padding: 12px;
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+    color: var(--text-primary);
+    background: var(--glass-bg-light);
+    font-size: 12px;
+}
+
+.mahou-action-proposal strong { font-size: 13px; }
+.mahou-action-proposal small { color: var(--text-muted); }
+
+.mahou-action-proposal select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    background: var(--glass-bg);
+}
+
+.mahou-action-proposal ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.mahou-action-proposal > div {
+    display: flex;
+    gap: 8px;
+}
+
+.mahou-action-proposal button {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    background: var(--glass-bg);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mahou-action-proposal button:first-child {
+    border-color: var(--primary);
+    color: #fff;
+    background: var(--primary);
+}
+
+.mahou-action-proposal button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.mahou-compose {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.mahou-compose textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    max-height: 112px;
+    resize: vertical;
+    padding: 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+    color: var(--text-primary);
+    background: var(--glass-bg);
+    font: inherit;
+    font-size: 12px;
+}
+
+.mahou-compose button {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 11px;
+    color: #fff;
+    background: var(--primary);
+    cursor: pointer;
+}
+
+.mahou-compose button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1100px) {
+    .student-assistant-root {
+        flex-basis: 340px;
+        width: 340px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .student-workspace { gap: 0; }
+
+    .student-assistant-root {
+        width: 0;
+        flex-basis: 0;
+    }
+
+    .mahou-launcher {
+        position: fixed;
+        right: 18px;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        z-index: 80;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 16px;
+        border: 0;
+        border-radius: 999px;
+        color: #fff;
+        background: var(--primary);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .mahou-panel {
+        display: none;
+    }
+
+    .mahou-panel-open {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        width: 100%;
+        height: 100dvh;
+        min-height: 0;
+        max-height: none;
+        display: flex;
+        border: 0;
+        border-radius: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .mahou-close {
+        width: 36px;
+        height: 36px;
+        margin-left: auto;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        color: var(--text-primary);
+        background: var(--glass-bg);
+    }
+
+    .mahou-context { padding: 10px 14px; }
+    .mahou-messages { padding: 14px; }
+    .mahou-message { font-size: 14px; }
+    .mahou-compose { padding: 12px 14px; }
+    .mahou-compose textarea { font-size: 16px; }
+}

@@ -4,6 +4,7 @@ import Icon from '../components/Icon';
 import { MessageBox } from '../components/Common';
 import api from '../services/api';
 import { toggleTheme, getTheme } from '../utils/theme';
+import MascotSelector from '../components/MascotSelector';
 
 /**
  * Paramètres — mise en page aérée :
@@ -44,6 +45,10 @@ function StudentSettings() {
     const [parentalControl, setParentalControl] = useState(false);
     const [prefs, setPrefs] = useState({ conseilsMascotte: true, ...loadPrefs() });
 
+    // Mascotte
+    const [selectedMascot, setSelectedMascot] = useState(user?.mascotte_id || 'default-robot');
+    const [savingMascot, setSavingMascot] = useState(false);
+
     // Apparence
     const [theme, setTheme] = useState(getTheme());
 
@@ -68,6 +73,7 @@ function StudentSettings() {
                         telephone:  u.telephone || '',
                     });
                     setParentalControl(!!u.visualisation_parentale);
+                    if (u.mascotte_id) setSelectedMascot(u.mascotte_id);
                     localStorage.setItem('user', JSON.stringify(u));
                 }
                 if (cam.status === 'fulfilled') setClassmates(cam.value.data || []);
@@ -93,7 +99,10 @@ function StudentSettings() {
     const persistProfil = async (payload, successMsg) => {
         try {
             const res = await api.put('/etudiant/profil', payload);
-            localStorage.setItem('user', JSON.stringify(res.data.utilisateur));
+            const updatedUser = res.data.utilisateur;
+            localStorage.setItem('user', JSON.stringify(updatedUser));
+            // Dispatch custom event for immediate update in same tab
+            window.dispatchEvent(new CustomEvent('user:updated', { detail: { user: updatedUser } }));
             flash(successMsg);
             return true;
         } catch (err) {
@@ -136,6 +145,25 @@ function StudentSettings() {
             next ? 'Visualisation parentale activée.' : 'Visualisation parentale désactivée.'
         );
         if (!ok) setParentalControl(!next);
+    };
+
+    const handleSaveMascot = async (mascotId) => {
+        setSavingMascot(true);
+        try {
+            await api.put('/etudiant/profil', { mascotte_id: mascotId });
+            setSelectedMascot(mascotId);
+            // Update the user context
+            const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+            const updatedUser = { ...storedUser, mascotte_id: mascotId };
+            localStorage.setItem('user', JSON.stringify(updatedUser));
+            // Dispatch custom event for immediate update in same tab
+            window.dispatchEvent(new CustomEvent('user:updated', { detail: { user: updatedUser } }));
+            flash(`Mascotte changée pour ${mascotId === 'default-robot' ? 'Wiico' : mascotId} !`);
+        } catch (err) {
+            flash(!err.response ? 'Serveur injoignable.' : 'Erreur lors du changement de mascotte.', 'error');
+        } finally {
+            setSavingMascot(false);
+        }
     };
 
     const togglePref = (key) => {
@@ -332,6 +360,29 @@ function StudentSettings() {
                         checked={prefs.conseilsMascotte}
                         onToggle={() => togglePref('conseilsMascotte')}
                     />
+                </div>
+
+                {/* ═══ MAQUETTE 3D ═══ */}
+                <div style={{ marginTop: 24 }}>
+                    <h4 style={{ margin: '0 0 16px', fontSize: 14.5, fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <Icon name="cube" size={16} style={{ color: 'var(--primary)' }} />
+                        Mascotte 3D pour MAHOU
+                    </h4>
+                    <p style={{ margin: '0 0 16px', fontSize: 12.5, color: 'var(--text-muted)', maxWidth: 560 }}>
+                        Choisis la mascotte qui t'accompagnera dans tes révisions. Elle apparaîtra dans l'en-tête de MAHOU et sur ton tableau de bord.
+                    </p>
+                    <MascotSelector
+                        currentMascotId={selectedMascot}
+                        onSelect={handleSaveMascot}
+                        disabled={savingMascot}
+                    />
+                    {savingMascot && (
+                        <p style={{ margin: '12px 0 0', fontSize: 12, color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: '50%', border: '2px solid var(--primary)', borderRightColor: 'transparent', animation: 'spin 1s linear infinite' }} />
+                            Changement de mascotte en cours...
+                        </p>
+                    )}
+                    <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
                 </div>
             </Section>
 

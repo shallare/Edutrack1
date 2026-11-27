@@ -1,0 +1,4 @@
+project_id = "edutrack1"
+
+[functions.api]
+verify_jwt = false

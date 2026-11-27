@@ -100,16 +100,16 @@ function StudentDashboard() {
     ];
 
     return (
-        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
+        <div className="student-dashboard" style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
 
             {/* ── Banner avec mascotte ── */}
             <div style={{
-                flexShrink: 0, position: 'relative', overflow: 'visible',
+                flexShrink: 0, position: 'relative', zIndex: 30, isolation: 'isolate', overflow: 'visible',
                 background: 'linear-gradient(135deg, var(--info) 0%, var(--primary) 100%)',
                 borderRadius: 'var(--radius-xl)', padding: '18px 28px', color: '#fff',
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
-            }}>
-                <div style={{ zIndex: 2, minWidth: 0 }}>
+            }} className="student-dashboard-banner">
+                <div className="student-dashboard-banner-copy" style={{ zIndex: 2, minWidth: 0 }}>
                     <h2 style={{ fontSize: 22, margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: 10 }}>
                         Bonjour {user?.nom_complet?.split(' ')[0] || 'Étudiant'}
                         {isDelegue && (
@@ -137,8 +137,8 @@ function StudentDashboard() {
                     try { return JSON.parse(localStorage.getItem('wiico_prefs'))?.conseilsMascotte !== false; }
                     catch { return true; }
                 })() && (
-                    <div style={{ zIndex: 2, flexShrink: 0 }}>
-                        <Mascot3D tips={mascotTips} size={140} />
+                    <div className="student-dashboard-mascot" style={{ position: 'relative', zIndex: 9999, flexShrink: 0 }}>
+                        <Mascot3D mascotId={user?.mascotte_id || 'default-robot'} tips={mascotTips} size={140} />
                     </div>
                 )}
 
@@ -146,26 +146,26 @@ function StudentDashboard() {
             </div>
 
             {/* ── Actions rapides ── */}
-            <div style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+            <div className="student-dashboard-actions" style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
                 {quickActions.map(a => (
-                    <button key={a.label} onClick={a.onClick} className="glass-card interactive"
+                    <button key={a.label} onClick={a.onClick} className="glass-card interactive student-dashboard-action"
                         style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', cursor: 'pointer', textAlign: 'left', border: '1px solid var(--glass-border)', background: 'var(--glass-bg)', color: 'inherit', borderRadius: 'var(--radius-lg)', minWidth: 0 }}>
                         <div style={{ width: 40, height: 40, borderRadius: 11, background: a.bg, color: a.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <Icon name={a.icon} size={18} />
                         </div>
                         <div style={{ minWidth: 0 }}>
                             <p style={{ margin: '0 0 2px', fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.label}</p>
-                            <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.desc}</p>
+                            <p className="student-dashboard-action-desc" style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.desc}</p>
                         </div>
                     </button>
                 ))}
             </div>
 
             {/* ── Ligne basse : remplit la hauteur restante ── */}
-            <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+            <div className="student-dashboard-panels" style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
 
                 {/* Aujourd'hui */}
-                <div className="glass-card" style={{ padding: 20, borderRadius: 'var(--radius-xl)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                <div className="glass-card student-dashboard-panel" style={{ padding: 20, borderRadius: 'var(--radius-xl)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, flexShrink: 0 }}>
                         <div style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--info-soft)', color: 'var(--info)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <Icon name="calendar" size={15} />
@@ -197,7 +197,7 @@ function StudentDashboard() {
                 </div>
 
                 {/* Derniers cours ajoutés */}
-                <div className="glass-card" style={{ padding: 20, borderRadius: 'var(--radius-xl)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                <div className="glass-card student-dashboard-panel" style={{ padding: 20, borderRadius: 'var(--radius-xl)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, flexShrink: 0 }}>
                         <div style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <Icon name="book-open" size={15} />
@@ -236,7 +236,7 @@ function StudentDashboard() {
                 </div>
 
                 {/* Moyenne + progression */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minHeight: 0 }}>
+                <div className="student-dashboard-summary" style={{ display: 'flex', flexDirection: 'column', gap: 14, minHeight: 0 }}>
                     <StatCard
                         label="Moyenne générale"
                         value={moyGenerale !== null ? `${fmt(moyGenerale)} / 20` : '—'}
