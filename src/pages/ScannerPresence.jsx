@@ -27,6 +27,21 @@ function ScannerPresence() {
     const lastScanRef       = useRef({ data: null, time: 0 });
     const inFlightRef       = useRef(false);
 
+    const fetchCours = useCallback(async () => {
+        try {
+            const res = await api.get('/etudiant/cours');
+            setCours(res.data);
+        } catch (e) { console.error(e); }
+    }, []);
+
+    const fetchPresences = useCallback(async () => {
+        if (!selectedCours) return;
+        try {
+            const res = await api.get(`/cours/${selectedCours}/presences`);
+            setPresences(res.data);
+        } catch (e) { console.error(e); }
+    }, [selectedCours]);
+
     /* ----------------------------------------------------------
        Chargement initial
        ---------------------------------------------------------- */
@@ -44,7 +59,7 @@ function ScannerPresence() {
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
             );
         }
-    }, [ready]);
+    }, [ready, fetchCours]);
 
     useEffect(() => {
         if (selectedCours) fetchPresences();
@@ -57,21 +72,6 @@ function ScannerPresence() {
         };
         // eslint-disable-next-line
     }, []);
-
-    const fetchCours = async () => {
-        try {
-            const res = await api.get('/etudiant/cours');
-            setCours(res.data);
-        } catch (e) { console.error(e); }
-    };
-
-    const fetchPresences = useCallback(async () => {
-        if (!selectedCours) return;
-        try {
-            const res = await api.get(`/cours/${selectedCours}/presences`);
-            setPresences(res.data);
-        } catch (e) { console.error(e); }
-    }, [selectedCours]);
 
     /* ----------------------------------------------------------
        Logique de scan (envoi a l'API)

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../services/api';
 import Layout from '../components/Layout';
 import Icon from '../components/Icon';
@@ -15,12 +15,14 @@ function GestionClasse() {
     const [message, setMessage] = useState({ text: '', type: '' });
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        if (!ready) return;
-        fetchData();
-    }, [ready, fetchData]);
+    const fetchEtudiants = useCallback(async (classeId) => {
+        try {
+            const res = await api.get(`/admin/classe/${classeId}/etudiants`);
+            setEtudiants(res.data);
+        } catch (e) { console.error(e); }
+    }, []);
 
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         try {
             const [classesRes, etuRes] = await Promise.all([
                 api.get('/admin/classes'),
@@ -35,14 +37,12 @@ function GestionClasse() {
             }
         } catch (e) { console.error(e); }
         finally { setLoading(false); }
-    };
+    }, [fetchEtudiants]);
 
-    const fetchEtudiants = async (classeId) => {
-        try {
-            const res = await api.get(`/admin/classe/${classeId}/etudiants`);
-            setEtudiants(res.data);
-        } catch (e) { console.error(e); }
-    };
+    useEffect(() => {
+        if (!ready) return;
+        fetchData();
+    }, [ready, fetchData]);
 
     const handleClasseChange = (classeId) => {
         const classe = classes.find(c => c.id === classeId);
